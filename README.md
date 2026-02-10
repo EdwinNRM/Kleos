@@ -1,36 +1,37 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Kleos: Professional Portfolio
 
-## Getting Started
+Kleos is a technical portfolio generator designed for engineers and product-focused developers who treat their career as a craft. It transforms your professional journey into a high-authority narrative experience.
 
-First, run the development server:
+## Kleos in the Calliope Ecosystem
 
-```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
-```
+Kleos is not an isolated resume tool; it is the **expression and narrative** layer of the **Calliope** ecosystem, focused on career intelligence and technical longevity.
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Within the ecosystem, each tool fulfills a complementary role:
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+*   **ResumeOS (The What):** Focused on structured resumes, ATS-first, and formal history. This is where your raw data, roles, and skills reside.
+*   **Atlas (The Where):** The match engine that connects your profile to ideal opportunities, explaining the reasoning behind technical fit.
+*   **Kleos (The How):** Where you prove your value through narrative. While the resume lists what you did, Kleos demonstrates **how you build, how you decide, and how you manage trade-offs**.
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+Kleos does not replace the formal resume; it complements it, providing the narrative proof needed to generate conviction in high-seniority recruitment processes.
 
-## Learn More
+## Product Concept
+Unlike generic portfolio builders, Kleos focuses on **technical judgment and narrative proof**. It provides a guided environment where you document your decisions through specific success cases, focusing on operational clarity rather than just visual aesthetics.
 
-To learn more about Next.js, take a look at the following resources:
+## The Workflow
+The Kleos experience is divided into three distinct stages:
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+1.  **Authoring (Local Editor):** Start the local environment with `npm run dev`. Use the visual editor to write your narrative. The system provides real-time quality feedback based on professional engineering standards.
+2.  **Validation (Preview):** View your portfolio in real-time. Validate the rhythm of your text, the impact of your visual evidence, and your professional identity.
+3.  **Export (Static Artifact):** Once satisfied, export your portfolio as a ZIP file containing a 100% static version, ready to be hosted on platforms like GitHub Pages, Vercel, or Netlify.
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+## Key Features
+- **Narrative-First:** Rejects card grids in favor of sequential, high-density reading.
+- **Visual Evidence:** Dedicated system for project flowcharts, dashboards, or interface screenshots.
+- **Strict Quality Guardrails:** The system enforces limits on project count and narrative length to ensure focus and authority.
+- **Local Control:** Your data stays with you. No database, no accounts, no server-side storage.
 
-## Deploy on Vercel
+## Deployment Strategy
+The editor is a tool for **authoring only**. When you export the final portfolio, Kleos packages only the necessary static files (HTML, CSS, and Assets). No Node.js or runtime is required for the final site, delivering a clean, professional artifact to the world.
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+---
+**Kleos — Professional Technical Portfolio.**
