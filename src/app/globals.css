@@ -1,26 +1,50 @@
 @import "tailwindcss";
 
-:root {
-  --background: #ffffff;
-  --foreground: #171717;
+@theme {
+  --font-sans: var(--font-inter), ui-sans-serif, system-ui;
+  --font-serif: var(--font-newsreader), ui-serif, Georgia, serif;
+
+  /* Cores Técnicas: Menos "fashion", mais "instrumento" */
+  --color-paper: #F7F7F5;
+  --color-ink: #121212;
+  --color-ink-subtle: #4A4A4A;
+  --color-ink-faint: #8A8A8A;
+  --color-accent: #222222;
+  --color-divider: rgba(18, 18, 18, 0.08);
 }
 
-@theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
-}
+@layer base {
+  body {
+    @apply bg-paper text-ink selection:bg-ink selection:text-paper;
+    text-rendering: optimizeLegibility;
+    -webkit-font-smoothing: antialiased;
+  }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
+  /* Ritmo de leitura mobile-first */
+  p {
+    @apply leading-relaxed text-base md:text-lg;
   }
 }
 
-body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+@layer utilities {
+  .reading-container {
+    @apply max-w-[640px] md:max-w-[840px] mx-auto px-6 md:px-8;
+  }
+
+  .text-narrativa {
+    @apply text-lg md:text-xl font-serif leading-relaxed;
+  }
+
+  .text-presenca {
+    @apply text-3xl md:text-5xl font-serif tracking-tight font-medium leading-tight;
+  }
+
+  .text-label {
+    @apply font-sans text-[9px] md:text-[10px] uppercase tracking-[0.25em] text-ink-faint font-semibold;
+  }
+}
+
+/* Transições de leitura calmas */
+.block-divider {
+  @apply w-full h-px bg-divider my-16 md:my-24;
 }
