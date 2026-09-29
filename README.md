@@ -1,37 +1,82 @@
-# Kleos: Professional Portfolio
+# Kleos — portfólio técnico como narrativa
 
-Kleos is a technical portfolio generator designed for engineers and product-focused developers who treat their career as a craft. It transforms your professional journey into a high-authority narrative experience.
+Kleos é um editor local para construir um portfólio profissional em torno de **visão técnica, decisões e evidências**. O fluxo reúne autoria, visualização e exportação em um ZIP estático. É um projeto demonstrativo: os dados iniciais de “Alexandre Barros” são exemplos fictícios para orientar o preenchimento.
 
-## Kleos in the Calliope Ecosystem
+## O produto em execução
 
-Kleos is not an isolated resume tool; it is the **expression and narrative** layer of the **Calliope** ecosystem, focused on career intelligence and technical longevity.
+| Autoria | Visualização |
+| --- | --- |
+| ![Primeira etapa do editor Kleos com campos de identidade e intenção profissional](screenshots/01-editor.png) | ![Prévia editorial do portfólio de exemplo com visão, método e projetos](screenshots/02-preview.png) |
 
-Within the ecosystem, each tool fulfills a complementary role:
+As capturas foram produzidas com a **versão de produção local**. O nome “Profissional Exemplo” foi preenchido durante a validação; projetos e resultados exibidos são somente conteúdo de demonstração.
 
-*   **ResumeOS (The What):** Focused on structured resumes, ATS-first, and formal history. This is where your raw data, roles, and skills reside.
-*   **Atlas (The Where):** The match engine that connects your profile to ideal opportunities, explaining the reasoning behind technical fit.
-*   **Kleos (The How):** Where you prove your value through narrative. While the resume lists what you did, Kleos demonstrates **how you build, how you decide, and how you manage trade-offs**.
+## Problema
 
-Kleos does not replace the formal resume; it complements it, providing the narrative proof needed to generate conviction in high-seniority recruitment processes.
+Um currículo enumera cargos e tecnologias, mas raramente mostra por que uma decisão técnica foi tomada ou qual resultado ela produziu. Portfólios extensos podem esconder justamente essa evidência.
 
-## Product Concept
-Unlike generic portfolio builders, Kleos focuses on **technical judgment and narrative proof**. It provides a guided environment where you document your decisions through specific success cases, focusing on operational clarity rather than just visual aesthetics.
+## Solução e fluxo
 
-## The Workflow
-The Kleos experience is divided into three distinct stages:
+O Kleos organiza o conteúdo em seis passos: identidade, visão técnica, método de trabalho, projetos selecionados, encerramento e publicação. Para cada projeto, a estrutura pede **tensão → decisão → prova**. A prévia lê o rascunho salvo no navegador; a exportação gera `index.html`, `styles.css` e os arquivos locais de imagem e fonte em `assets/`.
 
-1.  **Authoring (Local Editor):** Start the local environment with `npm run dev`. Use the visual editor to write your narrative. The system provides real-time quality feedback based on professional engineering standards.
-2.  **Validation (Preview):** View your portfolio in real-time. Validate the rhythm of your text, the impact of your visual evidence, and your professional identity.
-3.  **Export (Static Artifact):** Once satisfied, export your portfolio as a ZIP file containing a 100% static version, ready to be hosted on platforms like GitHub Pages, Vercel, or Netlify.
+```text
+Editor (/) → rascunho no navegador → Prévia (/preview) → ZIP estático
+     identidade + visão + método + até 3 projetos + encerramento
+```
 
-## Key Features
-- **Narrative-First:** Rejects card grids in favor of sequential, high-density reading.
-- **Visual Evidence:** Dedicated system for project flowcharts, dashboards, or interface screenshots.
-- **Strict Quality Guardrails:** The system enforces limits on project count and narrative length to ensure focus and authority.
-- **Local Control:** Your data stays with you. No database, no accounts, no server-side storage.
+O editor funciona também no build de produção. Não há conta, banco de dados nem API para os dados do portfólio. O ZIP é um artefato estático que pode ser hospedado separadamente; o Kleos não publica o arquivo por conta própria.
 
-## Deployment Strategy
-The editor is a tool for **authoring only**. When you export the final portfolio, Kleos packages only the necessary static files (HTML, CSS, and Assets). No Node.js or runtime is required for the final site, delivering a clean, professional artifact to the world.
+## Recursos
 
----
-**Kleos — Professional Technical Portfolio.**
+- Editor em etapas para identidade, visão, método, projetos e contatos.
+- Upload opcional de foto e evidência visual por projeto. Imagens carregadas são incluídas no ZIP.
+- Prévia editorial atualizada com o conteúdo armazenado no navegador, inclusive a foto enviada.
+- Até três projetos; antes da exportação, há verificações de campos essenciais, três ou quatro parágrafos de método e tensão, decisão e prova em cada projeto.
+- Download de HTML/CSS estáticos em ZIP, sem runtime do Next.js no artefato exportado.
+- Rascunho local no navegador; trocar de navegador, limpar os dados locais ou usar navegação privada pode remover o conteúdo.
+
+## Arquitetura
+
+| Parte | Responsabilidade |
+| --- | --- |
+| Next.js, React e TypeScript | Interface de autoria, prévia e geração do pacote |
+| `src/content/profile.ts` | Exemplo fictício que inicia o editor |
+| `src/content/types.ts` | Contrato de perfil, projetos e links |
+| `src/components/editorial/` | Blocos reutilizados pela prévia e pelo artefato exportado |
+| `localStorage` | Rascunho no próprio navegador |
+| JSZip | Criação do HTML, CSS e imagens do pacote |
+
+O código do editor está em `src/app/page.tsx`. A rota `src/app/preview/page.tsx` lê o mesmo rascunho. A saída exportada contém os blocos já renderizados; por isso, não depende de um servidor para exibir o conteúdo. Links que o autor incluir continuam apontando para seus destinos externos.
+
+## Como executar
+
+Requer Node.js compatível com Next.js 16 e npm.
+
+```bash
+git clone https://github.com/EdwinNRM/Kleos.git
+cd Kleos
+npm ci
+npm run dev
+```
+
+Abra `http://localhost:3000`. Para executar a versão de produção local:
+
+```bash
+npm run build
+npm start
+```
+
+Use **Autoria** para preencher os campos e **Visualização** para conferir o resultado. A etapa **Publicar** baixa o ZIP; abra o `index.html` extraído ou envie seu conteúdo a uma hospedagem estática. Comece substituindo os exemplos fictícios antes de compartilhar um portfólio.
+
+## Validação e limites
+
+Em 29/09/2026, o build de produção compilou e o fluxo foi executado no Microsoft Edge em modo headless: alteração do nome no editor, persistência na prévia e download do ZIP. O pacote foi aberto e verificado quanto a HTML, CSS, foto enviada e 13 arquivos de fonte. A página extraída também foi servida isoladamente e abriu sem arquivos ausentes. `npm run lint` não apresentou erros; os avisos sobre `<img>` refletem o uso de HTML exportável e imagens locais.
+
+O rascunho é restrito ao dispositivo e ao navegador. Fotos muito grandes podem ultrapassar o limite de armazenamento do navegador; nesse caso, use imagens menores. A prévia e as capturas usam dados fictícios, e o produto não mede automaticamente a veracidade das evidências fornecidas pelo autor.
+
+## Relação com os outros projetos
+
+[ResumeOS](https://github.com/EdwinNRM/ResumeOS) organiza o currículo formal. Kleos apresenta a trajetória e as decisões em forma de narrativa. São ferramentas independentes e complementares.
+
+## Autor
+
+**Edwin Medina** · [GitHub](https://github.com/EdwinNRM)

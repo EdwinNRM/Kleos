@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState, useEffect, useRef } from "react";
+import React, { useState, useEffect, useMemo, useRef } from "react";
 import { Profile } from "@/content/types";
 import { profile as finalProfile } from "@/content/profile";
 import JSZip from "jszip";
@@ -19,42 +19,51 @@ export default function Page() {
   const [step, setStep] = useState<Step>("perfil");
   const [avatar, setAvatar] = useState<string | null>(null);
   const [profile, setProfile] = useState<Profile>(finalProfile);
-  const [feedback, setFeedback] = useState<string[]>([]);
   const exportRef = useRef<HTMLDivElement>(null);
   const [isExporting, setIsExporting] = useState(false);
-  
-  const isProduction = process.env.NODE_ENV === "production";
 
-  const validateProfile = () => {
+  const feedback = useMemo(() => {
     const msgs: string[] = [];
     if (step === "perfil") {
       if (profile.presence.intention.includes("\n")) msgs.push("O resumo profissional deve ser uma frase única.");
       if (/\b(ajudo|ajudei|facilito|auxilio)\b/i.test(profile.presence.intention)) 
         msgs.push("RAE: Evite verbos de auxílio. Foque em senioridade e impacto técnico.");
     }
-    setFeedback(msgs);
-  };
-
-  useEffect(() => {
-    setIsClient(true);
-    const draft = localStorage.getItem("kleos_profile_draft");
-    if (draft) {
-      try {
-        const parsed = JSON.parse(draft);
-        setProfile(parsed);
-        if (parsed.presence?.avatar) setAvatar(parsed.presence.avatar);
-      } catch (e) {
-        console.error("Erro ao carregar rascunho", e);
+    if (step === "publicar") {
+      if (!profile.presence.name.trim() || !profile.presence.intention.trim() || !profile.vision.title.trim() || !profile.vision.body.trim() || !profile.closing.text.trim()) {
+        msgs.push("Preencha identidade, visão e encerramento antes de exportar.");
+      }
+      if (profile.construction.length < 3 || profile.construction.length > 4 || profile.construction.some((paragraph) => !paragraph.trim())) {
+        msgs.push("Escreva 3 ou 4 parágrafos completos sobre seu método.");
+      }
+      if (profile.artifacts.length === 0 || profile.artifacts.length > 3 || profile.artifacts.some((artifact) => !artifact.title.trim() || !artifact.tension.trim() || !artifact.decision.trim() || !artifact.proof.trim())) {
+        msgs.push("Descreva de 1 a 3 projetos com tensão, decisão e resultado.");
       }
     }
+    return msgs;
+  }, [profile, step]);
+
+  useEffect(() => {
+    const frame = requestAnimationFrame(() => {
+      const draft = localStorage.getItem("kleos_profile_draft");
+      if (draft) {
+        try {
+          const parsed = JSON.parse(draft) as Profile;
+          setProfile(parsed);
+          if (parsed.presence?.avatar) setAvatar(parsed.presence.avatar);
+        } catch {
+          console.warn("Rascunho local inválido; exemplo inicial carregado.");
+        }
+      }
+      setIsClient(true);
+    });
+    return () => cancelAnimationFrame(frame);
   }, []);
 
   useEffect(() => {
-    if (!isProduction) {
-      localStorage.setItem("kleos_profile_draft", JSON.stringify({...profile, presence: {...profile.presence, avatar}}));
-      validateProfile();
-    }
-  }, [profile, step, avatar]);
+    if (!isClient) return;
+    localStorage.setItem("kleos_profile_draft", JSON.stringify({...profile, presence: {...profile.presence, avatar}}));
+  }, [isClient, profile, avatar]);
 
   const handleAvatarChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
@@ -79,11 +88,13 @@ export default function Page() {
   };
 
   const exportPortfolio = async () => {
+    if (feedback.length > 0) return;
     setIsExporting(true);
     
     // Pequeno delay para garantir que o React renderizou o hidden div
     setTimeout(async () => {
-      if (!exportRef.current) return;
+      try {
+      if (!exportRef.current) throw new Error("Conteúdo indisponível para exportação.");
 
       const zip = new JSZip();
       const assets = zip.folder("assets");
@@ -114,15 +125,23 @@ export default function Page() {
 
       const htmlContent = tempDiv.innerHTML;
 
-      const styles = Array.from(document.styleSheets)
+      let styles = Array.from(document.styleSheets)
         .map(sheet => {
           try {
             return Array.from(sheet.cssRules).map(rule => rule.cssText).join("\n");
-          } catch (e) {
+          } catch {
             return "";
           }
         })
         .join("\n");
+
+      for (const match of [...styles.matchAll(/url\(["']?\.\.\/media\/([A-Za-z0-9._-]+)["']?\)/g)]) {
+        const [reference, fontFile] = match;
+        const response = await fetch(`/_next/static/media/${fontFile}`);
+        if (!response.ok) throw new Error(`Fonte indisponível: ${fontFile}`);
+        assets?.file(fontFile, await response.arrayBuffer());
+        styles = styles.replaceAll(reference, `url("assets/${fontFile}")`);
+      }
 
       const cssVariables = `
 :root {
@@ -137,9 +156,6 @@ export default function Page() {
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>${profile.presence.name} | Portfólio</title>
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Newsreader:ital,opsz,wght@0,6..72,200..800;1,6..72,200..800&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="styles.css">
 </head>
 <body class="antialiased font-serif">
@@ -157,25 +173,16 @@ export default function Page() {
       a.download = "portfolio-kleos.zip";
       a.click();
       
-      setIsExporting(false);
+      } catch (error) {
+        console.error("Falha ao exportar o portfólio", error);
+        window.alert("Não foi possível gerar o ZIP. Revise as imagens e tente novamente.");
+      } finally {
+        setIsExporting(false);
+      }
     }, 500);
   };
 
   if (!isClient) return null;
-
-  if (isProduction) {
-    return (
-      <main className="min-h-screen selection:bg-ink selection:text-paper">
-        <article>
-          <BlocoPresenca data={finalProfile.presence} avatar={avatar} />
-          <BlocoVisao data={finalProfile.vision} />
-          <BlocoNarrativa data={finalProfile.construction} />
-          <BlocoArtefatos data={finalProfile.artifacts} />
-          <BlocoEncerramento data={finalProfile.closing} />
-        </article>
-      </main>
-    );
-  }
 
   return (
     <div className="min-h-screen bg-slate-50 text-slate-900 font-sans py-12 md:py-24">
@@ -200,7 +207,7 @@ export default function Page() {
                 <div className="space-y-4">
                   <label className="text-[10px] font-bold uppercase tracking-widest text-slate-400">Sua Foto (Identidade)</label>
                   <div className="w-32 h-32 bg-slate-50 border-2 border-dashed border-slate-200 flex items-center justify-center overflow-hidden rounded-xl relative group hover:border-blue-400 transition-colors">
-                    {avatar ? <img src={avatar} className="w-full h-full object-cover" /> : <span className="text-slate-300 text-[10px] uppercase font-bold text-center px-4">Adicionar Foto</span>}
+                    {avatar ? <img src={avatar} alt="Foto do perfil em edição" className="w-full h-full object-cover" /> : <span className="text-slate-300 text-[10px] uppercase font-bold text-center px-4">Adicionar Foto</span>}
                     <input type="file" onChange={handleAvatarChange} className="absolute inset-0 opacity-0 cursor-pointer" accept="image/*" />
                   </div>
                 </div>
@@ -288,7 +295,7 @@ export default function Page() {
                         <div className="relative group overflow-hidden rounded-lg border-2 border-dashed border-blue-100 hover:border-blue-400 transition-all bg-blue-50/30 p-4">
                           <input type="file" className="absolute inset-0 opacity-0 cursor-pointer" accept="image/*" onChange={(e) => handleProjectImage(i, e)} />
                           {art.image ? (
-                            <div className="w-full h-20 overflow-hidden rounded"><img src={art.image} className="w-full h-full object-cover grayscale" /></div>
+                            <div className="w-full h-20 overflow-hidden rounded"><img src={art.image} alt={`Evidência visual de ${art.title || "projeto"}`} className="w-full h-full object-cover grayscale" /></div>
                           ) : (
                             <div className="text-[10px] text-blue-400 font-bold uppercase text-center py-4">Upload de Sistema / Flow</div>
                           )}
@@ -367,7 +374,7 @@ export default function Page() {
               <div className="space-y-4">
                 <button 
                   onClick={exportPortfolio} 
-                  disabled={isExporting}
+                  disabled={isExporting || feedback.length > 0}
                   className="w-full bg-blue-600 text-white font-bold py-5 rounded-2xl hover:bg-blue-700 transition-all shadow-xl shadow-blue-100 disabled:opacity-50"
                 >
                   {isExporting ? "Gerando..." : "Gerar Portfolio (ZIP)"}
@@ -394,7 +401,7 @@ export default function Page() {
         </div>
 
         {feedback.length > 0 && (
-          <aside className="fixed bottom-12 right-12 max-w-xs p-6 bg-white border border-slate-200 shadow-2xl z-50 animate-in slide-in-from-right-8 duration-500 rounded-2xl">
+          <aside className="fixed bottom-4 left-4 right-4 sm:bottom-12 sm:left-auto sm:right-12 sm:max-w-xs p-6 bg-white border border-slate-200 shadow-2xl z-50 animate-in slide-in-from-right-8 duration-500 rounded-2xl">
             <span className="text-[10px] font-bold text-red-500 uppercase tracking-widest mb-3 block">Rigor Editorial</span>
             <ul className="space-y-3">
               {feedback.map((f, i) => (

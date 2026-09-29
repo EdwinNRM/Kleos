@@ -28,16 +28,14 @@ export const profile: Profile = {
       year: 2024,
       tension: "Inconsistências de estado em sistemas financeiros de alta carga.",
       decision: "Isolamento de domínio via Ports and Adapters e máquina de estados determinística.",
-      proof: "Redução de 90% nas falhas de conciliação e estabilidade operacional garantida.",
-      image: "https://images.unsplash.com/photo-1551288049-bebda4e38f71?auto=format&fit=crop&q=80&w=1200" 
+      proof: "Redução de 90% nas falhas de conciliação e estabilidade operacional garantida."
     },
     {
       title: "Sistema de Design Primitivo",
       year: 2023,
       tension: "Custo insustentável de manutenção em interfaces fragmentadas.",
       decision: "Fundação baseada em tokens semânticos e primitivos composíveis.",
-      proof: "Aceleração do ciclo de desenvolvimento sem inflar a dívida técnica visual.",
-      image: "https://images.unsplash.com/photo-1581291518633-83b4ebd1d83e?auto=format&fit=crop&q=80&w=1200"
+      proof: "Aceleração do ciclo de desenvolvimento sem inflar a dívida técnica visual."
     }
   ],
 

@@ -11,8 +11,7 @@ interface BlocoPresencaProps {
 export function BlocoPresenca({ data, avatar }: BlocoPresencaProps) {
   const presence = data || profile.presence;
   
-  // Imagem final: avatar do rascunho (upload atual) ou imagem padrão do profile.ts
-  const finalAvatar = avatar || "/avatar.jpg";
+  const initials = presence.name.trim().split(/\s+/).slice(0, 2).map((part) => part[0]).join("").toUpperCase();
 
   return (
     <section className="pt-24 pb-16 md:pt-32 md:pb-24">
@@ -20,18 +19,9 @@ export function BlocoPresenca({ data, avatar }: BlocoPresencaProps) {
         <span className="text-label mb-12 block">Presença</span>
         
         <div className="flex flex-col md:flex-row md:items-start gap-10 md:gap-16">
-          {/* Avatar Editorial com Placeholder */}
           <div className="flex-shrink-0">
-            <div className="w-20 h-20 md:w-24 md:h-24 bg-divider overflow-hidden grayscale contrast-[1.1] border border-divider">
-              <img 
-                src={finalAvatar} 
-                alt={presence.name}
-                className="w-full h-full object-cover"
-                onError={(e) => {
-                  // Fallback para placeholder neutro se a imagem falhar
-                  e.currentTarget.src = "https://www.gravatar.com/avatar/00000000000000000000000000000000?d=mp&f=y";
-                }}
-              />
+            <div className="w-20 h-20 md:w-24 md:h-24 bg-divider overflow-hidden grayscale contrast-[1.1] border border-divider flex items-center justify-center">
+              {avatar ? <img src={avatar} alt={presence.name} className="w-full h-full object-cover" /> : <span aria-label={`Iniciais de ${presence.name}`} className="font-sans text-lg text-ink">{initials}</span>}
             </div>
           </div>
 

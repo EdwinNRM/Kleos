@@ -1,5 +1,6 @@
 export type Presence = {
   name: string;
+  avatar?: string | null;
   // Frase única. Foco em identidade + valor técnico.
   // Evite verbos de auxílio (ajudo, ajudei, ajudando).
   intention: string;

@@ -5,11 +5,6 @@ import { usePathname } from "next/navigation";
 
 export function Navigation() {
   const pathname = usePathname();
-  const isProduction = process.env.NODE_ENV === "production";
-
-  // Em produção, o Editor e a Navegação não devem existir.
-  if (isProduction) return null;
-
   return (
     <nav className="fixed top-0 left-0 w-full z-[100] bg-white/90 backdrop-blur-md border-b border-slate-200">
       <div className="max-w-5xl mx-auto flex justify-between px-6 h-12 items-center">
